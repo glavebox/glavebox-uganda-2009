@@ -195,6 +195,24 @@
   &:hover { transform: translateY(-4px); box-shadow: 0 14px 34px color-mix(in oklch, var(--navy) 14%, transparent); }
 }
 
+/* Transparent artwork and live typography form one native site lockup. */
+.brand-lockup { display: inline-flex; align-items: center; gap: .55rem; flex-shrink: 0; color: var(--foreground); text-decoration: none; border-radius: .4rem; }
+.brand-lockup:focus-visible { outline: 2px solid var(--ring); outline-offset: 5px; }
+.brand-symbol { width: 42px; height: 44px; object-fit: contain; flex-shrink: 0; }
+.brand-type { display: flex; flex-direction: column; gap: .2rem; }
+.brand-name { font-family: var(--font-display); font-size: 23px; font-weight: 800; letter-spacing: -.055em; line-height: 1; white-space: nowrap; }
+.brand-name-accent { color: var(--brand-red); }
+.brand-name sup { display: inline-block; margin-left: .15rem; font-size: 7px; letter-spacing: 0; vertical-align: top; }
+.brand-tagline { color: var(--muted-foreground); font-size: 7px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; }
+.brand-lockup-light { color: var(--primary-foreground); }
+.brand-lockup-light .brand-tagline { color: color-mix(in oklch, var(--primary-foreground) 65%, transparent); }
+@media (min-width: 640px) {
+  .brand-lockup { gap: .65rem; }
+  .brand-symbol { width: 48px; height: 50px; }
+  .brand-name { font-size: 27px; }
+  .brand-tagline { font-size: 8px; }
+}
+
 @keyframes gb-float { 0%,100% { transform: translateY(0) rotate(-10deg); } 50% { transform: translateY(-14px) rotate(-6deg); } }
 @keyframes gb-ring { 0%,100% { opacity: .55; transform: scale(1); } 50% { opacity: .9; transform: scale(1.05); } }
 @keyframes gb-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
