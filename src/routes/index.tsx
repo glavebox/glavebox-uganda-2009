@@ -6,6 +6,7 @@ import { ProductCard, ProductGridSkeleton } from "@/components/site/ProductCard"
 import { Empty, btnPrimary } from "@/components/site/Empty";
 import { useAuth } from "@/hooks/use-auth";
 import { useReveal } from "@/hooks/use-reveal";
+import { SeasonalHero } from "@/components/site/SeasonalExperience";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -58,8 +59,9 @@ function Index() {
             <h2 className="animate-rise mt-2 text-xl font-extrabold sm:text-2xl [animation-delay:160ms]">Shop Smarter. Live Better.</h2>
             <p className="animate-rise mt-3 max-w-sm text-sm leading-relaxed text-white/75 [animation-delay:240ms]">Quality products at fair prices. Every order is checked with our suppliers before you pay, so what you order is what arrives.</p>
             <Link to="/shop" className={`${btnPrimary} animate-rise mt-6 [animation-delay:320ms]`}>Shop now <ArrowRight className="h-4 w-4" /></Link>
+            <SeasonalHero />
           </div>
-          <ShoppingBag aria-hidden className="animate-float absolute bottom-10 right-[8%] hidden h-40 w-40 text-white/85 drop-shadow-[0_25px_20px_rgba(0,0,0,.5)] sm:block" strokeWidth={1.1} />
+          <ShoppingBag aria-hidden className="animate-float pointer-events-none absolute bottom-10 right-[8%] hidden h-24 w-24 text-primary-foreground/30 xl:block" strokeWidth={1.1} />
         </section>
 
         <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-1">

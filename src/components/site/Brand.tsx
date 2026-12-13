@@ -1,15 +1,10 @@
 import { Link } from "@tanstack/react-router";
+import logo from "@/assets/glavebox-brand.webp.asset.json";
 
 export function Brand({ light = false }: { light?: boolean }) {
   return (
     <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="Glavebox home">
-      <span className="font-display text-[30px] font-extrabold tracking-[-4px] text-brand-red [text-shadow:2px_2px_0_var(--navy)]">
-        G<span className={light ? "text-white" : "text-navy"}>B</span>
-      </span>
-      <span className="flex flex-col leading-tight">
-        <b className={`font-display text-lg font-extrabold tracking-tight ${light ? "text-white" : "text-foreground"}`}>Glavebox</b>
-        <small className={`text-[10px] ${light ? "text-white/60" : "text-muted-foreground"}`}>Shop. Discover. More.</small>
-      </span>
+      <img src={logo.url} alt="Glavebox — Shop. Discover. Grow." width={695} height={490} fetchPriority={light ? "auto" : "high"} loading={light ? "lazy" : "eager"} className="h-[60px] w-[94px] rounded-lg object-contain sm:w-[112px]" />
     </Link>
   );
 }

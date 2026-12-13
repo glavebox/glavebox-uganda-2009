@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Brand } from "./Brand";
+import { SeasonalControls } from "./SeasonalExperience";
 
 export function Footer() {
   const col = "mb-2 block text-sm text-white/65 hover:text-white";
@@ -9,6 +10,7 @@ export function Footer() {
         <div>
           <Brand light />
           <p className="mt-4 max-w-xs text-sm text-white/65">Your everyday marketplace for fashion, technology, home essentials and more — serving Greater Kampala, growing across Uganda.</p>
+          <SeasonalControls />
         </div>
         <div>
           <h4 className="mb-4 font-bold">Shop</h4>

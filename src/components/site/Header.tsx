@@ -4,6 +4,7 @@ import { Heart, Menu, Search, ShoppingCart, User, X, LayoutDashboard, Store } fr
 import { useAuth } from "@/hooks/use-auth";
 import { useCart, useWishlist } from "@/hooks/use-shop";
 import { Brand } from "./Brand";
+import { SeasonalBanner } from "./SeasonalExperience";
 
 const NAV = [
   { to: "/", label: "Home" },
@@ -32,6 +33,7 @@ export function Header() {
 
   return (
     <>
+      <SeasonalBanner />
       <div className="bg-navy text-xs text-white">
         <div className="mx-auto flex h-9 max-w-[1440px] items-center justify-between px-4 sm:px-6">
           <span className="truncate">Delivering across Greater Kampala · Prices in UGX</span>
