@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Glavebox architecture
+- Data access goes through the browser Supabase client under RLS; privileged work (payments) uses server functions in src/lib/*.functions.ts. Why: RLS is the security boundary.
+- Order totals are computed only in the `place_order` SQL function; the client never sends prices. Why: tamper-proof pricing.
+- Supplier data lives in `product_sourcing` (managers only), never on `products`. Why: products are publicly readable.
+- Roles live in `user_roles` (admin/manager/staff/seller) checked via has_role/is_staff/is_manager. Why: no privilege escalation.
+- Product images are in the private `product-images` bucket; render via `useImageUrl` (signed URLs). Why: workspace blocks public buckets.
+- Payments are marked paid only after server-side Flutterwave verification (src/lib/payments.server.ts). Why: never trust redirects.
