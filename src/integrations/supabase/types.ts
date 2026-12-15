@@ -62,6 +62,37 @@ export type Database = {
           },
         ]
       }
+      admin_audit_logs: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          entity: string
+          entity_id: string
+          id: string
+          summary: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          entity: string
+          entity_id?: string
+          id?: string
+          summary?: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          entity?: string
+          entity_id?: string
+          id?: string
+          summary?: string
+        }
+        Relationships: []
+      }
       cart_items: {
         Row: {
           created_at: string
@@ -88,6 +119,52 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cart_lines: {
+        Row: {
+          created_at: string
+          id: string
+          product_id: string
+          quantity: number
+          updated_at: string
+          user_id: string
+          variation_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          product_id: string
+          quantity?: number
+          updated_at?: string
+          user_id: string
+          variation_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          product_id?: string
+          quantity?: number
+          updated_at?: string
+          user_id?: string
+          variation_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cart_lines_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cart_lines_variation_id_fkey"
+            columns: ["variation_id"]
+            isOneToOne: false
+            referencedRelation: "product_variations"
             referencedColumns: ["id"]
           },
         ]
@@ -289,6 +366,8 @@ export type Database = {
           quantity: number
           seller_id: string | null
           unit_price: number
+          variation_id: string | null
+          variation_name: string
         }
         ComputedFields: never
         Insert: {
@@ -301,6 +380,8 @@ export type Database = {
           quantity: number
           seller_id?: string | null
           unit_price: number
+          variation_id?: string | null
+          variation_name?: string
         }
         Update: {
           created_at?: string
@@ -312,6 +393,8 @@ export type Database = {
           quantity?: number
           seller_id?: string | null
           unit_price?: number
+          variation_id?: string | null
+          variation_name?: string
         }
         Relationships: [
           {
@@ -328,12 +411,20 @@ export type Database = {
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "order_items_variation_id_fkey"
+            columns: ["variation_id"]
+            isOneToOne: false
+            referencedRelation: "product_variations"
+            referencedColumns: ["id"]
+          },
         ]
       }
       orders: {
         Row: {
           address_details: string
           area: string
+          checkout_key: string | null
           created_at: string
           customer_message: string
           customer_notes: string
@@ -362,6 +453,7 @@ export type Database = {
         Insert: {
           address_details?: string
           area?: string
+          checkout_key?: string | null
           created_at?: string
           customer_message?: string
           customer_notes?: string
@@ -389,6 +481,7 @@ export type Database = {
         Update: {
           address_details?: string
           area?: string
+          checkout_key?: string | null
           created_at?: string
           customer_message?: string
           customer_notes?: string
@@ -474,6 +567,42 @@ export type Database = {
           },
         ]
       }
+      product_images: {
+        Row: {
+          alt_text: string
+          created_at: string
+          id: string
+          path: string
+          product_id: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          alt_text?: string
+          created_at?: string
+          id?: string
+          path: string
+          product_id: string
+          sort_order?: number
+        }
+        Update: {
+          alt_text?: string
+          created_at?: string
+          id?: string
+          path?: string
+          product_id?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_sourcing: {
         Row: {
           notes: string
@@ -505,6 +634,48 @@ export type Database = {
             foreignKeyName: "product_sourcing_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: true
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_variations: {
+        Row: {
+          available: boolean
+          created_at: string
+          id: string
+          name: string
+          price_adjustment: number
+          product_id: string
+          sort_order: number
+          stock_qty: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          available?: boolean
+          created_at?: string
+          id?: string
+          name: string
+          price_adjustment?: number
+          product_id: string
+          sort_order?: number
+          stock_qty?: number | null
+        }
+        Update: {
+          available?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          price_adjustment?: number
+          product_id?: string
+          sort_order?: number
+          stock_qty?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_variations_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
@@ -607,6 +778,49 @@ export type Database = {
         }
         Relationships: []
       }
+      promotional_banners: {
+        Row: {
+          active: boolean
+          body: string
+          created_at: string
+          cta_label: string
+          cta_path: string
+          ends_at: string | null
+          id: string
+          sort_order: number
+          starts_at: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          body?: string
+          created_at?: string
+          cta_label?: string
+          cta_path?: string
+          ends_at?: string | null
+          id?: string
+          sort_order?: number
+          starts_at?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          body?: string
+          created_at?: string
+          cta_label?: string
+          cta_path?: string
+          ends_at?: string | null
+          id?: string
+          sort_order?: number
+          starts_at?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       seller_applications: {
         Row: {
           business_name: string
@@ -650,6 +864,37 @@ export type Database = {
           review_note?: string
           status?: Database["public"]["Enums"]["application_status"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      storefront_settings: {
+        Row: {
+          airtel_money_enabled: boolean
+          cancellation_enabled: boolean
+          card_enabled: boolean
+          cash_on_delivery_enabled: boolean
+          id: boolean
+          mobile_money_enabled: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          airtel_money_enabled?: boolean
+          cancellation_enabled?: boolean
+          card_enabled?: boolean
+          cash_on_delivery_enabled?: boolean
+          id?: boolean
+          mobile_money_enabled?: boolean
+          updated_at?: string
+        }
+        Update: {
+          airtel_money_enabled?: boolean
+          cancellation_enabled?: boolean
+          card_enabled?: boolean
+          cash_on_delivery_enabled?: boolean
+          id?: boolean
+          mobile_money_enabled?: boolean
+          updated_at?: string
         }
         Relationships: []
       }
@@ -708,6 +953,7 @@ export type Database = {
     }
     Functions: {
       admin_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
+      cancel_own_order: { Args: { _order_id: string }; Returns: string }
       claim_first_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       discount_amount: {
         Args: { _code: string; _subtotal: number }
@@ -722,18 +968,40 @@ export type Database = {
       }
       is_manager: { Args: { _user_id: string }; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
-      place_order: {
-        Args: {
-          _area: string
-          _code: string
-          _details: string
-          _notes: string
-          _payment_method: string
-          _phone: string
-          _recipient: string
-          _zone_id: string
-        }
-        Returns: string
+      place_order:
+        | {
+            Args: {
+              _area: string
+              _code: string
+              _details: string
+              _notes: string
+              _payment_method: string
+              _phone: string
+              _recipient: string
+              _zone_id: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _area: string
+              _checkout_key: string
+              _code: string
+              _details: string
+              _notes: string
+              _payment_method: string
+              _phone: string
+              _recipient: string
+              _zone_id: string
+            }
+            Returns: string
+          }
+      popular_product_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          product_id: string
+          units: number
+        }[]
       }
     }
     Enums: {
@@ -749,6 +1017,8 @@ export type Database = {
         | "delivered"
         | "completed"
         | "cancelled"
+        | "processing"
+        | "ready_for_dispatch"
       payment_status: "unpaid" | "pending" | "paid" | "failed" | "refunded"
       product_availability: "available" | "on_request" | "out_of_stock"
     }
@@ -890,6 +1160,8 @@ export const Constants = {
         "delivered",
         "completed",
         "cancelled",
+        "processing",
+        "ready_for_dispatch",
       ],
       payment_status: ["unpaid", "pending", "paid", "failed", "refunded"],
       product_availability: ["available", "on_request", "out_of_stock"],
