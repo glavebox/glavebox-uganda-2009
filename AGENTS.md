@@ -36,6 +36,7 @@ use the editor.
 - Roles live in `user_roles` (admin/manager/staff/seller) checked via has_role/is_staff/is_manager. Why: no privilege escalation.
 - Product images are in the private `product-images` bucket; render via `useImageUrl` (signed URLs). Why: workspace blocks public buckets.
 - Payments are marked paid only after server-side Flutterwave verification (src/lib/payments.server.ts). Why: never trust redirects.
-- Seasonal calendar rules live in src/lib/seasons.ts and use Africa/Kampala with Gregorian computus and explicitly estimated Islamic civil dates. Why: reusable, tested dates without stale year-specific lists or false moon-sighting claims.
-- SeasonalProvider wraps the shared site shell; appearance changes only accents and greetings, retaining all overlapping observances and transaction controls. Why: inclusive themes without changing pricing, permissions or fulfilment.
+- Brand assets live in public/brand (light/dark variants) and render via Brand.tsx using .logo-on-light/.logo-on-dark. Why: one logo source per theme, no CSS recolouring of the mark.
+- Theme (light/dark/system) is set by ThemeProvider + an inline boot script on <html> before paint. Why: no flash of the wrong theme or wrong logo.
+- The service worker (public/sw.js) registers in production only and never caches API, auth, checkout, Supabase or Flutterwave traffic. Why: offline browsing without stale prices or payment state.
 - Brand pairs a transparent extracted CDN cube with semantic-token live typography, with light-surface and dark-surface variants; favicon uses the same cube. Why: integrate the owner's artwork without a poster tile or illegible miniature text.

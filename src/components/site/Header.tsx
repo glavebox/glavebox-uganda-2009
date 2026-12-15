@@ -1,10 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Heart, Menu, Search, ShoppingCart, User, X, LayoutDashboard, Store } from "lucide-react";
+import { Heart, LayoutDashboard, LayoutGrid, MapPin, Menu, Search, ShoppingCart, Store, User, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useCart, useWishlist } from "@/hooks/use-shop";
 import { Brand } from "./Brand";
-import { SeasonalBanner } from "./SeasonalExperience";
+import { ThemeSegmented, ThemeToggle } from "./ThemeToggle";
 
 const NAV = [
   { to: "/", label: "Home" },
@@ -14,6 +14,9 @@ const NAV = [
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ] as const;
+
+const badge = "absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand-red px-1 text-[10px] font-bold text-white";
+const iconBtn = "relative grid h-11 w-11 place-items-center rounded-full transition hover:bg-secondary";
 
 export function Header() {
   const { user, isStaff, isSeller } = useAuth();
@@ -31,74 +34,84 @@ export function Header() {
     setOpen(false);
   };
 
+  const searchBar = (
+    <form onSubmit={submit} role="search" className="flex h-11 flex-1 items-center gap-2 rounded-full border bg-secondary pl-4 pr-1 focus-within:border-brand-red">
+      <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+      <input
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        type="search"
+        enterKeyHint="search"
+        placeholder="Search products, brands…"
+        aria-label="Search products"
+        className="min-w-0 flex-1 bg-transparent text-base outline-hidden placeholder:text-muted-foreground md:text-sm"
+      />
+      <button className="hidden h-9 rounded-full bg-brand-red px-5 text-sm font-bold text-white md:block">Search</button>
+    </form>
+  );
+
   return (
     <>
-      <SeasonalBanner />
-      <div className="bg-navy text-xs text-white">
-        <div className="mx-auto flex h-9 max-w-[1440px] items-center justify-between px-4 sm:px-6">
-          <span className="truncate">Delivering across Greater Kampala · Prices in UGX</span>
-          <div className="hidden items-center gap-3 sm:flex">
-            <Link to="/track" className="hover:text-white/70">Track order</Link>
-            <span className="opacity-30">|</span>
-            <Link to="/help" className="hover:text-white/70">Help</Link>
+      <div className="hidden bg-ink text-xs text-ink-foreground md:block">
+        <div className="mx-auto flex h-9 max-w-[1440px] items-center justify-between px-6">
+          <span className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-brand-red" />Delivering across Greater Kampala · Prices in UGX</span>
+          <div className="flex items-center gap-4">
+            <Link to="/sellers" className="hover:opacity-70">Sell on Glavebox</Link>
+            <Link to="/track" className="hover:opacity-70">Track order</Link>
+            <Link to="/help" className="hover:opacity-70">Help</Link>
           </div>
         </div>
       </div>
-      <header className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur">
-        <div className="mx-auto flex h-[72px] max-w-[1440px] items-center gap-4 px-4 sm:px-6 lg:gap-8">
+      <header className="pt-safe sticky top-0 z-40 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/85">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-2 px-3 sm:px-6 md:h-[72px] md:gap-6">
           <Brand />
-          <form onSubmit={submit} className="hidden h-11 flex-1 overflow-hidden rounded-full border bg-secondary md:flex" role="search">
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products, brands and more…" aria-label="Search products" className="min-w-0 flex-1 bg-transparent px-5 text-sm outline-hidden" />
-            <button aria-label="Search" className="m-0.5 grid w-12 place-items-center rounded-full bg-navy text-white"><Search className="h-4 w-4" /></button>
-          </form>
-          <div className="ml-auto flex items-center gap-1 sm:gap-3">
+          <div className="hidden flex-1 md:flex">{searchBar}</div>
+          <div className="ml-auto flex items-center">
             {isStaff && (
-              <Link to="/admin" className="hidden items-center gap-1.5 rounded-full bg-secondary px-3 py-2 text-xs font-bold lg:flex"><LayoutDashboard className="h-4 w-4" />Admin</Link>
+              <Link to="/admin" className="mr-1 hidden items-center gap-1.5 rounded-full bg-secondary px-3 py-2 text-xs font-bold lg:flex"><LayoutDashboard className="h-4 w-4" />Admin</Link>
             )}
             {isSeller && (
-              <Link to="/seller" className="hidden items-center gap-1.5 rounded-full bg-secondary px-3 py-2 text-xs font-bold lg:flex"><Store className="h-4 w-4" />Seller</Link>
+              <Link to="/seller" className="mr-1 hidden items-center gap-1.5 rounded-full bg-secondary px-3 py-2 text-xs font-bold lg:flex"><Store className="h-4 w-4" />Seller</Link>
             )}
-            <Link to={user ? "/account" : "/auth"} className="flex items-center gap-2 rounded-full p-2 hover:bg-secondary">
-              <User className="h-5 w-5" />
-              <span className="hidden text-left text-xs font-bold leading-tight xl:block">Account<small className="block font-normal text-muted-foreground">{user ? "My orders" : "Sign in / Register"}</small></span>
-            </Link>
-            <Link to="/wishlist" aria-label={`Wishlist, ${wishCount} items`} className="relative rounded-full p-2 hover:bg-secondary">
+            <ThemeToggle />
+            <Link to={user ? "/account" : "/auth"} aria-label="Account" className={`${iconBtn} hidden md:grid`}><User className="h-5 w-5" /></Link>
+            <Link to="/wishlist" aria-label={`Wishlist, ${wishCount} items`} className={iconBtn}>
               <Heart className="h-5 w-5" />
-              {wishCount > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand-red px-1 text-[10px] font-bold text-white">{wishCount}</span>}
+              {wishCount > 0 && <span className={badge}>{wishCount}</span>}
             </Link>
-            <Link to="/cart" aria-label={`Cart, ${cartCount} items`} className="relative rounded-full p-2 hover:bg-secondary">
+            <Link to="/cart" aria-label={`Cart, ${cartCount} items`} className={`${iconBtn} hidden md:grid`}>
               <ShoppingCart className="h-5 w-5" />
-              {cartCount > 0 && <span key={cartCount} className="animate-rise absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand-red px-1 text-[10px] font-bold text-white">{cartCount}</span>}
+              {cartCount > 0 && <span key={cartCount} className={`animate-rise ${badge}`}>{cartCount}</span>}
             </Link>
-            <button aria-label="Open menu" onClick={() => setOpen(true)} className="rounded-full p-2 hover:bg-secondary md:hidden"><Menu className="h-5 w-5" /></button>
+            <button aria-label="Open menu" onClick={() => setOpen(true)} className={`${iconBtn} md:hidden`}><Menu className="h-5 w-5" /></button>
           </div>
         </div>
-        <nav className="hidden border-t md:block">
+        <div className="px-3 pb-3 sm:px-6 md:hidden">{searchBar}</div>
+        <nav aria-label="Primary" className="hidden border-t md:block">
           <div className="mx-auto flex h-12 max-w-[1440px] items-center gap-8 px-6">
-            <Link to="/shop" className="rounded-full bg-brand-red px-4 py-2 text-xs font-bold text-white">☰ All Categories</Link>
+            <Link to="/categories" className="flex items-center gap-2 rounded-full bg-brand-red px-4 py-2 text-xs font-bold text-white"><LayoutGrid className="h-4 w-4" />All categories</Link>
             {NAV.map((n) => (
               <Link key={n.to} to={n.to} activeOptions={{ exact: n.to === "/" }} className="relative flex h-12 items-center text-[13px] font-bold transition hover:text-brand-red data-[status=active]:text-brand-red data-[status=active]:after:absolute data-[status=active]:after:inset-x-0 data-[status=active]:after:bottom-0 data-[status=active]:after:h-[3px] data-[status=active]:after:rounded-full data-[status=active]:after:bg-brand-red">
                 {n.label}
               </Link>
             ))}
-            <Link to="/track" className="ml-auto rounded-full border bg-secondary px-4 py-2 text-xs font-bold">Track your order →</Link>
           </div>
         </nav>
       </header>
       {open && (
-        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-label="Menu">
-          <button aria-label="Close menu" className="absolute inset-0 bg-navy/50" onClick={() => setOpen(false)} />
-          <div className="animate-rise absolute inset-y-0 right-0 flex w-[86%] max-w-sm flex-col gap-1 overflow-y-auto bg-card p-5">
-            <div className="mb-3 flex items-center justify-between"><Brand /><button aria-label="Close menu" onClick={() => setOpen(false)} className="rounded-full p-2 hover:bg-secondary"><X className="h-5 w-5" /></button></div>
-            <form onSubmit={submit} className="mb-3 flex h-11 overflow-hidden rounded-full border bg-secondary" role="search">
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products…" aria-label="Search products" className="min-w-0 flex-1 bg-transparent px-4 text-sm outline-hidden" />
-              <button aria-label="Search" className="m-0.5 grid w-11 place-items-center rounded-full bg-navy text-white"><Search className="h-4 w-4" /></button>
-            </form>
-            {[...NAV, { to: "/track", label: "Track order" } as const, { to: "/help", label: "Help" } as const].map((n) => (
-              <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="rounded-xl px-3 py-3 font-bold hover:bg-secondary">{n.label}</Link>
+        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+          <button aria-label="Close menu" className="absolute inset-0 bg-ink/60" onClick={() => setOpen(false)} />
+          <div className="animate-rise pt-safe pb-safe absolute inset-y-0 right-0 flex w-[86%] max-w-sm flex-col overflow-y-auto bg-card p-4">
+            <div className="mb-4 flex items-center justify-between"><Brand /><button aria-label="Close menu" onClick={() => setOpen(false)} className={iconBtn}><X className="h-5 w-5" /></button></div>
+            {[...NAV, { to: "/categories", label: "All categories" } as const, { to: "/track", label: "Track order" } as const, { to: "/help", label: "Help" } as const].map((n) => (
+              <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="flex min-h-12 items-center rounded-xl px-3 font-bold hover:bg-secondary">{n.label}</Link>
             ))}
-            {isStaff && <Link to="/admin" onClick={() => setOpen(false)} className="rounded-xl px-3 py-3 font-bold text-brand-blue hover:bg-secondary">Admin dashboard</Link>}
-            {isSeller && <Link to="/seller" onClick={() => setOpen(false)} className="rounded-xl px-3 py-3 font-bold text-brand-blue hover:bg-secondary">Seller dashboard</Link>}
+            {isStaff && <Link to="/admin" onClick={() => setOpen(false)} className="flex min-h-12 items-center rounded-xl px-3 font-bold text-brand-red hover:bg-secondary">Admin dashboard</Link>}
+            {isSeller && <Link to="/seller" onClick={() => setOpen(false)} className="flex min-h-12 items-center rounded-xl px-3 font-bold text-brand-red hover:bg-secondary">Seller dashboard</Link>}
+            <div className="mt-auto border-t pt-4">
+              <p className="mb-2 text-xs font-semibold text-muted-foreground">Appearance</p>
+              <ThemeSegmented />
+            </div>
           </div>
         </div>
       )}
