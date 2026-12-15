@@ -6,14 +6,13 @@ import { ProductCard, ProductGridSkeleton } from "@/components/site/ProductCard"
 import { Empty, btnPrimary } from "@/components/site/Empty";
 import { useAuth } from "@/hooks/use-auth";
 import { useReveal } from "@/hooks/use-reveal";
-import { SeasonalHero } from "@/components/site/SeasonalExperience";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Glavebox — Shop Smarter. Live Better." },
+      { title: "Glavebox — Shop · Discover · Grow" },
       { name: "description", content: "Shop fashion, electronics, home and everyday essentials on Glavebox, delivered across Greater Kampala. Prices in UGX." },
-      { property: "og:title", content: "Glavebox — Shop Smarter. Live Better." },
+      { property: "og:title", content: "Glavebox — Shop · Discover · Grow" },
       { property: "og:description", content: "Uganda's premium online marketplace, delivering across Greater Kampala." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -51,17 +50,14 @@ function Index() {
         </aside>
 
         <section className="hero-glow relative flex min-h-[340px] items-center overflow-hidden rounded-2xl px-7 py-10 text-white sm:px-11">
-          <div aria-hidden className="animate-ring absolute -top-24 right-[5%] h-[380px] w-[380px] rounded-full border-2 border-brand-blue/50 shadow-[0_0_60px_var(--brand-blue)]" />
-          <div aria-hidden className="pointer-events-none absolute -bottom-20 right-[6%] select-none font-display text-[240px] font-black leading-none tracking-[-24px] text-white/[0.05]">GB</div>
+          <img aria-hidden src="/brand/mark-dark.png" alt="" width={320} height={320} className="animate-float pointer-events-none absolute -bottom-10 -right-12 h-56 w-56 opacity-25 sm:h-72 sm:w-72 sm:opacity-60 xl:right-[6%] xl:opacity-90" />
           <div className="relative z-10 max-w-lg">
-            <div className="animate-rise mb-4 inline-flex rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-bold tracking-wider">♛ PREMIUM MARKETPLACE · UGANDA</div>
+            <div className="animate-rise mb-4 inline-flex rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-bold tracking-[0.2em]">MARKETPLACE · UGANDA</div>
             <h1 className="animate-rise text-5xl font-extrabold leading-none tracking-[-0.05em] sm:text-6xl [animation-delay:80ms]">Glave<span className="text-brand-red">box</span></h1>
-            <h2 className="animate-rise mt-2 text-xl font-extrabold sm:text-2xl [animation-delay:160ms]">Shop Smarter. Live Better.</h2>
-            <p className="animate-rise mt-3 max-w-sm text-sm leading-relaxed text-white/75 [animation-delay:240ms]">Quality products at fair prices. Every order is checked with our suppliers before you pay, so what you order is what arrives.</p>
-            <Link to="/shop" className={`${btnPrimary} animate-rise mt-6 [animation-delay:320ms]`}>Shop now <ArrowRight className="h-4 w-4" /></Link>
-            <SeasonalHero />
+            <p className="animate-rise mt-3 text-xs font-bold tracking-[0.35em] text-white/80 sm:text-sm [animation-delay:160ms]">SHOP <span className="text-brand-red">•</span> DISCOVER <span className="text-brand-red">•</span> GROW</p>
+            <p className="animate-rise mt-4 max-w-sm text-sm leading-relaxed text-white/75 text-pretty [animation-delay:240ms]">Quality products at fair prices. Every order is checked with our suppliers before you pay, so what you order is what arrives.</p>
+            <Link to="/shop" className={`${btnPrimary} animate-rise mt-6 min-h-11 [animation-delay:320ms]`}>Shop now <ArrowRight className="h-4 w-4" /></Link>
           </div>
-          <ShoppingBag aria-hidden className="animate-float pointer-events-none absolute bottom-10 right-[8%] hidden h-24 w-24 text-primary-foreground/30 xl:block" strokeWidth={1.1} />
         </section>
 
         <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-1">
