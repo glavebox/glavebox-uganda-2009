@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -13,10 +14,12 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/hooks/use-auth";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/site/BottomNav";
 import { PwaManager } from "@/components/site/PwaManager";
+import { AppStartupSplash } from "@/components/site/AppStartupSplash";
 import { THEME_BOOT_SCRIPT, ThemeProvider } from "@/hooks/use-theme";
+import { APP_BOOT_SCRIPT, PwaProvider, usePwa } from "@/hooks/use-pwa";
+import { getPublicEnvBootScript } from "@/integrations/supabase/env";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -83,9 +86,6 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" },
@@ -102,7 +102,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Uganda's premium online marketplace, delivering across Greater Kampala." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-          ],
+    ],
     links: [
       {
         rel: "stylesheet",
@@ -127,8 +127,10 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className="bg-background" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: APP_BOOT_SCRIPT }} />
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: getPublicEnvBootScript() }} />
       </head>
       <body className="bg-background text-foreground antialiased">
         {children}
@@ -140,34 +142,50 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const router = useRouter();
-
-  useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      router.invalidate();
-      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
-    });
-    return () => data.subscription.unsubscribe();
-  }, [router, queryClient]);
+  const isAdminRoute = useRouterState({
+    select: (s) => s.location.pathname.startsWith("/admin"),
+  });
 
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-      <AuthProvider>
-        <div className="flex min-h-screen flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
-          <Header />
-          <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-4 pb-10 sm:px-6 md:pt-5">
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
-          </main>
-          <Footer />
-        </div>
-        <BottomNav />
-        <PwaManager />
-        <Toaster position="top-center" richColors />
-      </AuthProvider>
+        <AuthProvider>
+          <PwaProvider>
+            {isAdminRoute ? (
+              <Outlet />
+            ) : (
+              <StorefrontOrAppShell />
+            )}
+            <Toaster position="top-center" richColors />
+          </PwaProvider>
+        </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>
+  );
+}
+
+function StorefrontOrAppShell() {
+  const { isStandalone } = usePwa();
+
+  return (
+    <>
+      <div
+        className={`flex min-h-screen flex-col ${
+          isStandalone
+            ? "pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:pb-6"
+            : "pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0"
+        }`}
+      >
+        <Header />
+        <main className="animate-screen-enter mx-auto w-full max-w-[1440px] flex-1 px-4 pt-4 pb-6 sm:px-6 md:pt-5">
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <Outlet />
+        </main>
+        {!isStandalone && <Footer />}
+      </div>
+      <BottomNav />
+      <PwaManager />
+      <AppStartupSplash />
+    </>
   );
 }

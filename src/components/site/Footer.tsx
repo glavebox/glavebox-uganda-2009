@@ -1,11 +1,15 @@
 import { Link } from "@tanstack/react-router";
+import { Download } from "lucide-react";
+import { usePwa } from "@/hooks/use-pwa";
 import { Brand } from "./Brand";
 import { ThemeSegmented } from "./ThemeToggle";
 
 export function Footer() {
+  const { isStandalone, isInstalled, openInstallDialog } = usePwa();
+  if (isStandalone) return null;
   const col = "flex min-h-10 items-center text-sm text-white/65 hover:text-white md:min-h-0 md:mb-2";
   return (
-    <footer className="mt-16 bg-[oklch(0.12_0.003_285)] text-white">
+    <footer data-site-only="true" className="mt-16 bg-[oklch(0.12_0.003_285)] text-white">
       <div className="mx-auto grid max-w-[1440px] gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         <div>
           <Brand onDark />
@@ -14,6 +18,15 @@ export function Footer() {
             <p className="mb-2 text-xs font-semibold text-white/65">Appearance</p>
             <ThemeSegmented />
           </div>
+          {!isInstalled && (
+            <button
+              type="button"
+              onClick={openInstallDialog}
+              className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white transition hover:bg-white/20"
+            >
+              <Download className="h-3.5 w-3.5 text-brand-red" /> Download Glavebox App
+            </button>
+          )}
         </div>
         <div>
           <h2 className="mb-3 font-bold">Shop</h2>
@@ -39,7 +52,7 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-[1440px] flex-wrap justify-between gap-2 px-4 py-5 text-xs text-white/50 sm:px-6">
-          <span>© {new Date().getFullYear()} Glavebox™. All rights reserved.</span>
+          <span suppressHydrationWarning>© {new Date().getFullYear()} Glavebox™. All rights reserved.</span>
           <span>Shop · Discover · Grow</span>
         </div>
       </div>

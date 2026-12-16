@@ -210,6 +210,14 @@
 
 html { -webkit-tap-highlight-color: transparent; }
 
+/* Standalone mobile app mode: hide true-website footer & promo chrome cleanly with zero pre-hydration flash */
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+  [data-site-only="true"] { display: none !important; }
+  body { overscroll-behavior-y: contain; }
+}
+html.is-app-standalone [data-site-only="true"] { display: none !important; }
+html.is-app-standalone body { overscroll-behavior-y: contain; }
+
 /* Logo artwork is supplied in two renditions; show the one that suits the current theme. */
 .logo-on-dark { display: none; }
 .dark .logo-on-light { display: none; }
@@ -243,10 +251,24 @@ html { -webkit-tap-highlight-color: transparent; }
 @keyframes gb-float { 0%,100% { transform: translateY(0) rotate(-10deg); } 50% { transform: translateY(-14px) rotate(-6deg); } }
 @keyframes gb-ring { 0%,100% { opacity: .55; transform: scale(1); } 50% { opacity: .9; transform: scale(1.05); } }
 @keyframes gb-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes gb-screen-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes gb-sheet-up { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes gb-splash-pop { 0% { opacity: 0; transform: scale(.86) translateY(8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes gb-pop { 0% { transform: scale(.92); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
 @utility animate-float { animation: gb-float 6s ease-in-out infinite; }
 @utility animate-ring { animation: gb-ring 7s ease-in-out infinite; }
-@utility animate-rise { animation: gb-rise .55s cubic-bezier(.2,.7,.2,1) both; }
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+@utility animate-rise { animation: gb-rise .45s cubic-bezier(.16,1,.3,1) both; }
+@utility animate-screen-enter { animation: gb-screen-enter .22s cubic-bezier(.16,1,.3,1) both; }
+@utility animate-sheet-up { animation: gb-sheet-up .24s cubic-bezier(.16,1,.3,1) both; }
+@utility animate-splash-pop { animation: gb-splash-pop .38s cubic-bezier(.16,1,.3,1) both; }
+@utility animate-pop { animation: gb-pop .22s cubic-bezier(.16,1,.3,1) both; }
+@utility tap-press {
+  transition: transform 140ms cubic-bezier(.16,1,.3,1), background-color 150ms ease, opacity 150ms ease;
+  &:active { transform: scale(0.97); }
+}
+
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .5s ease; }
 .reveal.is-visible { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {

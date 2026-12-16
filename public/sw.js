@@ -1,6 +1,6 @@
 /* Glavebox service worker: cache-first for static assets, network-first for pages, offline fallback.
    API, auth, payment and webhook traffic is never cached. */
-const VERSION = "gb-v1";
+const VERSION = "gb-v2";
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
 const PRECACHE = ["/offline.html", "/manifest.webmanifest", "/icons/icon-192.png", "/brand/mark-light.png", "/brand/mark-dark.png"];
@@ -19,7 +19,7 @@ self.addEventListener("message", (e) => {
   if (e.data === "SKIP_WAITING") self.skipWaiting();
 });
 
-const NEVER = [/\/api\//, /\/auth/, /checkout/, /supabase\.co/, /flutterwave/, /_serverFn/];
+const NEVER = [/\/api\//, /\/auth/, /\/admin/, /checkout/, /supabase\.co/, /flutterwave/, /_serverFn/];
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;

@@ -65,3 +65,63 @@ export const zonesQuery = () =>
       return data;
     },
   });
+
+export const promotionalBannersQuery = () =>
+  queryOptions({
+    queryKey: ["promotional-banners"],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("promotional_banners")
+        .select("id,title,body,cta_label,cta_path,sort_order")
+        .eq("active", true)
+        .order("sort_order")
+        .limit(4);
+      if (error) return [];
+      return data ?? [];
+    },
+  });
+
+export const productsByIdsQuery = (ids: string[]) =>
+  queryOptions({
+    queryKey: ["products-by-ids", ids],
+    enabled: ids.length > 0,
+    staleTime: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("products")
+        .select(PRODUCT_FIELDS)
+        .eq("status", "published")
+        .in("id", ids);
+      if (error) throw error;
+      const order = new Map(ids.map((id, idx) => [id, idx]));
+      return [...(data ?? [])].sort((a, b) => (order.get(a.id) ?? 99) - (order.get(b.id) ?? 99));
+    },
+  });
+
+export const recommendedProductsQuery = (categoryIds: string[], excludeIds: string[]) =>
+  queryOptions({
+    queryKey: ["products-recommended", categoryIds, excludeIds],
+    staleTime: 45_000,
+    queryFn: async () => {
+      let q = supabase.from("products").select(PRODUCT_FIELDS).eq("status", "published");
+      if (categoryIds.length > 0) {
+        q = q.in("category_id", categoryIds);
+      }
+      const { data, error } = await q
+        .order("featured", { ascending: false })
+        .order("created_at", { ascending: false })
+        .limit(12);
+      if (error) throw error;
+      const excl = new Set(excludeIds);
+      const filtered = (data ?? []).filter((p) => !excl.has(p.id));
+      if (filtered.length >= 4 || categoryIds.length === 0) return filtered.slice(0, 8);
+      const fallback = await supabase
+        .from("products")
+        .select(PRODUCT_FIELDS)
+        .eq("status", "published")
+        .order("created_at", { ascending: false })
+        .limit(8);
+      return (fallback.data ?? []).filter((p) => !excl.has(p.id)).slice(0, 8);
+    },
+  });

@@ -1,12 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useCart } from "@/hooks/use-shop";
 import { zonesQuery } from "@/lib/catalog";
 import { formatUGX, PAYMENT_METHOD_LABEL } from "@/lib/format";
+import { notifyOrderEvent } from "@/lib/admin.functions";
 import { Empty, PageTitle, btnPrimary, btnGhost, inputCls, panel } from "@/components/site/Empty";
 import { ShoppingCart } from "lucide-react";
 
@@ -21,6 +23,14 @@ function Checkout() {
   const zones = useQuery(zonesQuery());
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const notifyOrder = useServerFn(notifyOrderEvent);
+  const checkoutKeyRef = useRef<string>(typeof crypto !== "undefined" ? crypto.randomUUID() : `${Date.now()}`);
+
+  const settings = useQuery({
+    queryKey: ["storefront-settings-checkout"],
+    queryFn: async () => (await supabase.from("storefront_settings").select("*").maybeSingle()).data as Record<string, unknown> | null,
+  });
+
   const addresses = useQuery({
     queryKey: ["addresses", user?.id],
     enabled: !!user,
@@ -35,6 +45,25 @@ function Checkout() {
   const [code, setCode] = useState("");
   const [discount, setDiscount] = useState<{ code: string; amount: number } | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const enabledPaymentMethods = useMemo(() => {
+    const s = settings.data;
+    return Object.entries(PAYMENT_METHOD_LABEL).filter(([k]) => {
+      if (!s) return true;
+      if (k === "mobile_money" && s["mobile_money_enabled"] === false) return false;
+      if (k === "airtel_money" && s["airtel_money_enabled"] === false) return false;
+      if (k === "card" && s["card_enabled"] === false) return false;
+      if (k === "cash_on_delivery" && s["cash_on_delivery_enabled"] === false) return false;
+      return true;
+    });
+  }, [settings.data]);
+
+  useEffect(() => {
+    const firstMethod = enabledPaymentMethods[0]?.[0];
+    if (firstMethod && !enabledPaymentMethods.some(([k]) => k === form.payment)) {
+      setForm((f) => ({ ...f, payment: firstMethod }));
+    }
+  }, [enabledPaymentMethods, form.payment]);
 
   useEffect(() => {
     const a = addresses.data?.[0];
@@ -60,21 +89,44 @@ function Checkout() {
 
   const place = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
-    const { data, error } = await supabase.rpc("place_order", {
-      _zone_id: form.zone_id, _recipient: form.recipient, _phone: form.phone, _area: form.area,
-      _details: form.details, _notes: form.notes, _code: discount?.code ?? "", _payment_method: form.payment,
-    });
+    let orderNumber: string | null = null;
+    let errMsg: string | null = null;
+
+    const baseArgs = {
+      _zone_id: form.zone_id,
+      _recipient: form.recipient,
+      _phone: form.phone,
+      _area: form.area,
+      _details: form.details,
+      _notes: form.notes,
+      _code: discount?.code ?? "",
+      _payment_method: form.payment,
+    };
+
+    const withKey = await supabase.rpc("place_order", { ...baseArgs, _checkout_key: checkoutKeyRef.current } as never);
+    if (withKey.error && /_checkout_key|function .*place_order/i.test(withKey.error.message)) {
+      const legacy = await supabase.rpc("place_order", baseArgs);
+      orderNumber = legacy.data;
+      errMsg = legacy.error?.message ?? null;
+    } else {
+      orderNumber = withKey.data;
+      errMsg = withKey.error?.message ?? null;
+    }
+
     setBusy(false);
-    if (error) return void toast.error(error.message);
+    if (errMsg || !orderNumber) return void toast.error(errMsg ?? "Unable to place order");
     if (!addresses.data?.length && user) {
       await supabase.from("addresses").insert({ user_id: user.id, recipient: form.recipient, phone: form.phone, zone_id: form.zone_id, area: form.area, details: form.details, is_default: true });
     }
+    checkoutKeyRef.current = typeof crypto !== "undefined" ? crypto.randomUUID() : `${Date.now()}`;
+    void notifyOrder({ data: { orderNumber, event: "order_placed" } }).catch(() => {});
     qc.invalidateQueries({ queryKey: ["cart"] });
     qc.invalidateQueries({ queryKey: ["orders"] });
     qc.invalidateQueries({ queryKey: ["addresses"] });
     toast.success("Order placed — we'll confirm it shortly");
-    navigate({ to: "/orders/$number", params: { number: data } });
+    navigate({ to: "/orders/$number", params: { number: orderNumber } });
   };
 
   if (cart.isLoading) return <div className="h-64 animate-pulse rounded-2xl bg-muted" />;
@@ -108,7 +160,7 @@ function Checkout() {
             <h2 className="mb-1 text-lg font-extrabold">How would you like to pay?</h2>
             <p className="mb-4 text-xs text-muted-foreground">You'll pay after we confirm your order. Nothing is charged now.</p>
             <div className="grid gap-2 sm:grid-cols-2">
-              {Object.entries(PAYMENT_METHOD_LABEL).map(([k, v]) => (
+              {enabledPaymentMethods.map(([k, v]) => (
                 <label key={k} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 text-sm font-semibold transition ${form.payment === k ? "border-brand-blue bg-brand-blue/5" : "hover:bg-secondary"}`}>
                   <input type="radio" name="payment" value={k} checked={form.payment === k} onChange={set("payment")} className="accent-[var(--brand-blue)]" />{v}
                 </label>

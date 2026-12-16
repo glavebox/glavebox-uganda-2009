@@ -2,9 +2,11 @@ import { Link } from "@tanstack/react-router";
 import { Home, LayoutGrid, ShoppingCart, Tag, User } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useCart } from "@/hooks/use-shop";
+import { usePwa } from "@/hooks/use-pwa";
 
 export function BottomNav() {
   const { user } = useAuth();
+  const { isStandalone } = usePwa();
   const cart = useCart();
   const cartCount = cart.data?.reduce((a, c) => a + c.quantity, 0) ?? 0;
   const items = [
@@ -16,7 +18,7 @@ export function BottomNav() {
   ] as const;
 
   return (
-    <nav aria-label="Main" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 backdrop-blur md:hidden">
+    <nav aria-label="Main" className={`pb-safe fixed inset-x-0 bottom-0 z-40 select-none border-t bg-card/95 backdrop-blur ${isStandalone ? "lg:hidden" : "md:hidden"}`}>
       <ul className="grid grid-cols-5">
         {items.map((it) => {
           const Icon = it.icon;

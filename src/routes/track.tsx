@@ -31,13 +31,13 @@ function Track() {
             if (n) navigate({ to: "/orders/$number", params: { number: n } });
           }}>
             <label className="grid gap-1 text-sm font-semibold">Order number<input name="number" required placeholder="GB-2026-1001" className={inputCls} /></label>
-            <button className={btnPrimary}><PackageSearch className="h-4 w-4" />Track order</button>
-            <Link to="/account" className="text-center text-sm font-semibold text-brand-blue">Or see all my orders</Link>
+            <button className={`${btnPrimary} tap-press min-h-11`}><PackageSearch className="h-4 w-4" />Track order</button>
+            <Link to="/account" className="inline-flex min-h-11 items-center justify-center text-center text-sm font-semibold text-brand-blue">Or see all my orders</Link>
           </form>
         ) : (
           <div className="text-center">
             <p className="text-sm text-muted-foreground">For your privacy, sign in with the account you ordered with to see live updates.</p>
-            <Link to="/auth" className={`${btnPrimary} mt-4`}>Sign in to track</Link>
+            <Link to="/auth" className={`${btnPrimary} tap-press mt-4 min-h-11`}>Sign in to track</Link>
           </div>
         )}
       </div>

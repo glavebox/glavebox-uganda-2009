@@ -41,6 +41,12 @@ function Sellers() {
     });
     setBusy(false);
     if (error) return void toast.error(error.message);
+    await supabase.from("admin_notifications" as never).insert({
+      category: "suppliers",
+      title: `New supplier application: ${(f["business_name"] ?? "").slice(0, 80)}`,
+      body: `Submitted by ${(f["contact_name"] ?? "").slice(0, 80)} (${(f["location"] ?? "").slice(0, 80)}).`,
+      severity: "info",
+    } as never).then(() => {}, () => {});
     toast.success("Application sent — we'll review it shortly");
     qc.invalidateQueries({ queryKey: ["my-seller-app"] });
   };
